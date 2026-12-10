@@ -1,123 +1,180 @@
 # CTRL EQ
 
-An MPC plugin (MPC One, Live, X, Force: Gen 1 and Gen 2), built on [mpc-vst-plugins](https://github.com/open-mpc/mpc-vst-plugins).
+![CTRL EQ banner](https://tonyalonso.tech/wiki/plugins/gfx/ctrlEq/preview.png)
 
-<!-- PluginTemplate: this README is both the template's guide and the new plugin's README. new_plugin.sh fills in the
-{{...}} names; replace this comment and "Making the plugin" with the plugin's own description once it is written. -->
+**Plugin Documentation**
 
-## Starting a new plugin (in PluginTemplate)
+*User Manual | Version 2.0.0*
 
-```
-cd /home/ubuntu/Projects/MPC/PluginTemplate
-./new_plugin.sh "CTRL Echo" CtEc
-```
+**See every band, hear every band.**
 
-This makes `../CTRL Echo/` in the house style, already working with the CTRL standard controls (below), fills in the names, generates its files, runs the tests and makes the first git commit. The second argument
-is the plugin's **UID**: 4 letters or digits, different for every plugin and never changed once released. The MPC and the
-installer recognise a plugin by its UID, so a new plugin with another one's UID would replace that plugin on the device.
-`new_plugin.sh` refuses UIDs it has already handed out (CTRL MixBus's `DjUS` included).
+CTRL EQ is a 7-band visual parametric EQ for MPC standalone hardware. The curve and a live spectrum are drawn right on the MPC
+screen, and every band is dynamic: it can stay put, or move with the music, or move with a sidechain sent from CTRL Duck.
 
-Optional arguments: vendor (default `CTRL`) and GitHub owner (default `tonyalonsotech`).
-It derives the rest: `CTRL Echo` gets the repo and zip name `CTRL-Echo`, catalog id `ctrl-echo` and library `ctrl_echo.so`.
+- **7 BANDS:** Bell, Low Shelf, High Shelf, Low Cut, High Cut and Tilt, each with its own slope from 6 to 96 dB/oct.
+- **SPECTRUM:** the curve, each band's own curve and point, and the spectrum before and after the EQ, live.
+- **DYNAMIC:** every band has THRESH, RANGE, ATTACK and RELEASE. At Init they do nothing.
+- **MID/SIDE:** each band works on Stereo, Center, Sides, Left or Right.
+- **DUCK:** a band's dynamics can listen to a CTRL Duck sender instead of the band itself.
+- **AUDITION:** hear only what a band is working on.
 
-## The CTRL standard controls (every effect has them)
+CTRL EQ runs on all Gen 1 and Gen 2 MPCs and Forces.
 
-On the first page, MAIN:
+[Download for Gen 2](https://tonyalonso.tech/wiki/plugins/download/CTRL-EQ-2.0.0-Gen2.zip)
+[Download for Gen 1](https://tonyalonso.tech/wiki/plugins/download/CTRL-EQ-2.0.0-Gen1.zip)
 
-| Column | Controls, top to bottom | Behaves like CTRL MixBus |
+**Version history**
+
+- **2.0.0:** First release.
+- **1.1.7:** POST always shown (off while SENDER is off); UTILITY tidied.
+- **1.1.6:** UTILITY page rearranged.
+- **1.1.5:** POST button for SENDER: send the sound after the EQ (default) or before it.
+- **1.1.4:** SENDER: a CTRL EQ can send to CTRL Duck and other CTRL EQs; menus no longer hide under the graph in ASHEVILLE; new logo and ASHEVILLE knobs.
+- **1.1.3:** SLOPE shapes a Bell: steeper turns it into a flat-topped band with steep sides.
+- **1.1.2:** Drag the bands on the graph again (as in 1.0.x); menus open over the graph; AUDITION button fixed.
+- **1.1.1:** New design: 7 bands, always dynamic, a ±30 dB scale, SHAPE, SLOPE, MID/SIDE, AUDITION and DUCK under the graph,
+  the house skins, and the Q-Links on the knobs.
+
+---
+
+## Installation
+
+> **Requirements:** **MPC OS 3.10.1** or later. Go to Menu → Preferences → Enhancements and turn on **Enable Enhancements** and
+> **External Plugin Support**. See [Beta Info](https://tonyalonso.tech/wiki/plugins/Beta-Test-Tips.html).
+
+### Option 1: Install with CTRL Manager
+
+Your MPC must be connected to the internet.
+
+1. Save your project.
+2. Open **CTRL Manager** and tap **PLUGINS**.
+3. Tap **INSTALL** next to **CTRL EQ**, then **APPLY**.
+4. Tap **OK, RESTART**.
+
+### Option 2: Install Manually
+
+1. Download the ZIP for your MPC:
+   - **Gen 2:** MPC Live III, MPC One G2, MPC Key G2, MPC XL, Akai Force G2.
+   - **Gen 1:** MPC Live, Live II, One, X, Key 61, Key 37, Akai Force.
+2. Unzip it. Inside is the **CTRL - VST - CTRL EQ** folder.
+3. Put the MPC in **Controller Mode** and connect it to your computer. Open the **MPC User** drive.
+4. If there is no **VST2 Plugins** folder in the root, create it.
+5. Copy the **CTRL - VST - CTRL EQ** folder into **VST2 Plugins**. Copy the folder itself, not the files inside it.
+6. Safely eject the drive and go back to **Standalone**.
+7. Restart the MPC the first time. Updates don't need a restart.
+
+> **Coming from CTRL EQ 1.0.x?** Delete its old folder first, then restart the MPC once after installing. Later updates need no restart.
+
+### Find CTRL EQ
+
+CTRL EQ is under **External Plugins → CTRL**. Load it in any insert slot.
+
+---
+
+## Signal Flow
+
+`INPUT` → `7 BANDS` → `OUT`
+
+1. **INPUT:** the level going into the EQ (UTILITY page). The IN meter reads after it.
+2. **7 BANDS:** each band filters its part of the sound, and its dynamics move its gain.
+3. **OUT:** the level after the EQ. The OUT meter reads here.
+
+---
+
+## Main Page
+
+### Bands
+
+The seven numbered buttons on the left are the bands, low to high. Each has its own colour on the graph.
+
+- **Tap a band that is off:** it turns on and is selected.
+- **Tap a band that is on:** it is selected. The knobs and menus now show that band.
+- **Double-tap a band that is on:** it turns off.
+
+A lit button is on. A coloured ring shows the selected band.
+
+### Band Knobs (Q-Links 1-4)
+
+| Control | Range | What it does |
 |---|---|---|
-| far left | IN and OUT meters with their dB numbers | IN after the input gain, OUT at the plugin's output |
-| first column (Q-Link bank A: IN GAIN, BASS FREQ, -, OUTPUT) | IN GAIN, BASS FREQ, BASS WIDTH ON/OFF (a tap switch, no Q-Link), OUTPUT | -inf..+24 dB (0 dB at 0.70); bass mono below 40..400 Hz, off at Init; output -inf..+12 dB (0 dB at 0.80) |
-| second and third columns (banks B, C) | the plugin's own, up to four each | more go on a second page |
+| **GAIN** | -30 to +30 dB | Boost or cut. Cuts have no gain. |
+| **FREQ** | 20 Hz to 20 kHz | The band's frequency. |
+| **Q** | 0.1 to 18 | How wide the band is: low is wide, high is narrow. |
+| **OUT** | -∞ to +12 dB | The output level (0 dB at Init). |
 
-The OUTPUT knob sits at the bottom of the first column, but in the sound it is still the last stage (after the plugin's own).
+### Touch the Graph
 
-The code is the CTRL house library in `src/ctrl/` (CTRL MixBus's own DSP, renamed `ctrl_*`): `ctrl_simple` (gain, and the
-phase, width and balance stages for when a plugin wants them), `ctrl_bassmono`, `ctrl_taper` (knob ranges and their
-on-screen text), `ctrl_meter`, `ctrl_readout`. Init (the defaults) leaves the sound untouched.
+- **Drag a band's point:** left and right is FREQ; up and down is GAIN (for Low Cut and High Cut: Q, higher is more Q).
+- **Touch an empty spot:** the selected band jumps there and turns on.
+- Touching a band's point selects it.
 
-## The house style (keep these the same in every plugin)
+### Dynamic Knobs (Q-Links 5-8)
 
-| What | Where |
-|---|---|
-| Colours | `tools/palette.py`, the only place colours are set |
-| Knobs | `art/knob_strip.png` and `art/knob_center_strip.png`: the knob with the user's dot ring round it (2026-11-29; `art/src/knob_dots_ring.png`, and for a control whose middle is "nothing", an EQ band or a pan, `knob_dots_centre.png` with a line at 12 o'clock), drawn from `art/knob_plain_strip.png` (no ring) by `tools/gen_knob_dots.py`; MANAGER's by `tools/mgr_knob.py`; drawn at radius 35 |
-| Meters | `art/meter*.png`, 3 dB LED steps with the red clip border (`tools/gen_meter_strip.py`), always the IN and OUT pair at the far left of a page |
-| dB numbers | `art/readout_*.png` under each meter pair (`tools/gen_readout_strip.py`, Titillium Web) |
-| Page layout | `tools/gen_layout.py`: up to three columns, each one a Q-Link bank of four controls stacked top to bottom |
-| Switches | `SW` parameters named `_on`, drawn as rounded square tap buttons reading ON (`art/switch_*.png`, `tools/gen_switch_art.py`; since 2026-11-12): a tap turns it on or off; on (bright, white letters) = the stage works, off (dimmed) = bypassed; labelled "... ON/OFF". Touchscreen only: never on a Q-Link ("-" in its place in the page's `qlinks` line) |
-| Control names | The page draws each knob's and switch's name itself (`knob()` / `switch()` in `tools/gen_layout.py`: `ns=0` plus a `text` line, Titillium Web SemiBold, where MPC's own label was), saying only what the control does ("THRESHOLD"). MPC's own label would show the VST parameter's name ("Comp Thresh"); that stays the parameter's name, for MPC's Q-Link and automation lists and the OLED screens, so make it stand on its own. House rule since 2026-11-11 (from CTRL Giant) |
-| Q-Link rings | MPC rings the Q-Link column in use (layout `qlink_bounds=column`); `tools/skin_post.py` sizes each ring around its knobs with their names and value readouts (`tools/qlink_rings.py`; `gen_layout.py` `QLINK_RING_FULL`, `RING_EXTRA` to add e.g. a column's button grid). MPC draws the ring over everything, open menus included (since 2026-11-13, from CTRL Giant). Since 2026-12-05 (the user's call, from CTRL MultiBand 1.1.6) every ring is a 40 x 40 square at the top left of its column's top knob, under the bank's title bar, so only MPC's Q marker shows (`gen_layout.py` `RING_SMALL`, `qlink_rings.py` `SMALL_DX`, `SMALL_TOP`) |
-| Q-Links follow the buttons | A tap on a button, option button or menu field selects its column's Q-Link bank, as a touch on a knob does (MPC's "Q-Link" tap action pointed at the column's first Q-Link control). `tools/qlink_follow.py`, from `tools/skin_post.py`: a control belongs to the nearest Q-Link column whose knobs stand left of it (or up to 120 px right of it, for controls centred under a knob); `gen_layout.py` `QLINK_BUTTONS` fixes a page where that picks wrong, `QLINK_FOLLOW_OFF` turns a page off (since 2026-11-13, from CTRL MixBus 2.1.5) |
-| Page pictures | optional: 1280 x 628 backgrounds with the panels and titles, as in `docs/style/` (CTRL MixBus's pages, for reference) |
+| Control | Range | What it does |
+|---|---|---|
+| **THRESH** | -72 to 0 dB | The level where the band starts to move. |
+| **RANGE** | -30 to +30 dB | How far the gain moves when the band goes over THRESH: below 0 it cuts, above 0 it boosts. 0 = no dynamics. |
+| **ATTACK** | 0.1 to 200 ms | How fast it moves. |
+| **RELEASE** | 5 to 2000 ms | How fast it comes back. |
 
-If you change the style itself, do it here in PluginTemplate first, then copy the changed files into each plugin.
+When a band is moving, the graph shows its resting curve faintly behind the live one.
 
-### Skins (ASHEVILLE, BETA, MANAGER, OGRE)
+### The Strip Under the Graph
 
-The released CTRL plugins carry several skins, picked from a SKIN menu in the UTILITY page's ABOUT bank (CTRL MixBus 2.2.1, CTRL Duck
-1.0.9, CTRL Giant 1.5.2; MANAGER since 2026-11-27, the user's request; OGRE, CTRL Ogre's look, in every plugin since 2026-11-29,
-an extra choice: MANAGER stays the default). This template's own pages are the house purple (BETA's look) and
-have no SKIN menu yet; the shared pieces are here so a new plugin can add them the way CTRL Duck does:
+- **AUDITION:** plays only the sound inside the selected band. Tap to turn it on or off; hold it to listen only while your finger
+  is down.
+- **SHAPE:** Bell, Low Shelf, High Shelf, Low Cut, High Cut, Tilt.
+- **SLOPE:** 6, 12, 18, 24, 36, 48, 72 or 96 dB/oct. The curve shows it. On a Bell, 6 and 12 give the classic bell; steeper gives a flat top with sides as steep as the slope.
+- **MID/SIDE:** Stereo (both sides), Center, Sides, Left or Right.
+- **SOURCE:** which CTRL Duck sender (1 to 8) the band's dynamics listen to when DUCK is on.
+- **DUCK:** on: the band's dynamics follow the CTRL Duck sender picked in SOURCE instead of the band's own sound.
 
-| Piece | What it does |
-|---|---|
-| `tools/ash_art.py` | The drawing of the ASHEVILLE look (CTRL DJ's: framed square buttons, brushed black banks with light grey title bars) and, with `use("manager")`, the MANAGER look (CTRL Manager's colours: dark blue page, panel-blue banks with a muted-purple border and title bar, flat rounded buttons, dimmed purple off and purple with white letters on), plus `recolour()` for display pictures and `swap()` for meters |
-| `tools/ogre_knob.py` | OGRE's knobs: a dark knurled cap in a silver ring, a white pointer, a ring of line markers (the knob at 86 % of the frame); `strip()` as mgr_knob's |
-| `art/src/ogre_bank_bg.png`, `art/src/ogre_page_bg.png` | OGRE's pictures: the banks (`ash_art` BANK_TEX) and the page behind them (PAGE_TEX, the user's cartoon) |
-| `tools/mgr_knob.py` | MANAGER's metal knobs: `strip("ring" | "plain" | "center")`, 128 frames of 78 x 78 (r = 35): brushed steel tinted grey-blue, a bevel lit from the top left, a soft shadow, a yellow pointer, a purple value ring |
-| `tools/skinset.py` | Called from `tools/skin_post.py`: builds every skin after the first from `layout_<skin>.conf`, runs the post-processing on each, merges them with the platform's `make_skinset.py` and keeps files two or more skins share once. The skins are `tools/gen_layout.py` `SKINS` (the first is the default) |
-| `src/ctrl/ctrl_skin.h` | The engine's SKIN menu: a pick copies that skin's `TUI.json` and Q-Links files up and names it in `Plugin Skins/ui.txt`; it shows once the project is reloaded; never saved in states or presets (needs vst.json `MODULE_SUBDIR` `"."`) |
+### Using DUCK
 
-To add them (CTRL Duck's `tools/gen_layout.py`, `tools/gen_ash_art.py`, `src/engine/plugin.c` and `params.def` show every step): append
-`skin` (options ASHEVILLE, BETA, MANAGER) and `skin_note` (`-`, RELOAD) to `params.def`; give `gen_layout.py` a `configure(skin)`
-that points the art paths at `art/ash/` or `art/mgr/` and calls `ash_art.use()`, and write `layout.conf`, `layout_beta.conf` and
-`layout_manager.conf`; draw `art/ash/` and `art/mgr/` with a `gen_ash_art.py`; call `skinset.make()` at the end of `skin_post.py`.
-OGRE (2026-11-29): append OGRE to `skin`'s options and "ogre" to the engine's skin names (keep the fallback at MANAGER, index 2, not
-"the last skin"); in `gen_layout.py` add "ogre" to SKINS, an `_OGR` made from `_MGR` with `art/mgr/` -> `art/ogre/` (CTRL Duck's
-`_to_ogre()`), OGRE's renderer palette `OGR_P`, `ash_art.use("ogre")`, and its meters (`mgr_meters.sync(..., mgr_meters.OGRE_MAP)`,
-`rewrite(..., "art/ogre/")`); draw `art/ogre/` as `art/mgr/` with `ogre_knob` for the knobs. CTRL Duck shows every step.
+1. On the track that should push the EQ, put **CTRL Duck** (1.1.7 or later) set to send on a bus, or a CTRL EQ with **SENDER** on
+   (UTILITY page).
+2. In CTRL EQ, pick the band, set **SOURCE** to that bus and turn **DUCK** on.
+3. Set **RANGE** below 0 (for example -6 dB) and lower **THRESH** until the band dips when the sender plays.
 
-## Making the plugin
+---
 
-1. **Parameters:** `src/engine/params.def`. Add yours where it says "the plugin's own parameters", in the order they sit on
-   the screen. Keep the standard ones. Once released, only add new parameters at the end of the list; never reorder or
-   rename one.
-2. **Sound:** `src/engine/plugin.c`. Add your stages to the stage list between `S_BASS` and `S_OUT`, and a case for each
-   to `apply()`, `reset_stage()`, `run_dsp()` and `fmt()`. The bass width stage shows the pattern for a stage with an
-   ON/OFF switch (a click-free true bypass).
-3. **Pages:** `tools/gen_layout.py` `build()`: fill the second and third columns and give them titles (and add its keys to the page's
-   `qlinks` line), then `python3 tools/gen_params.py && python3 tools/gen_layout.py`.
-4. **Tests:** `tests/test_engine.c`, then `tests/run_tests.sh`.
-5. **Build for the MPC:** `tools/build_device.sh` (Docker). The first build writes `params.lock`; commit it.
-6. **Words:** `ABOUT.txt` (Plugin Manager's description), `CHANGELOG.md`, `catalog/<id>.json` (summary, tags).
+## Utility Page
 
-Needs Docker and Python 3 with Pillow. The mpc-vst-plugins checkout is found as `../mpc-vst-plugins` (or set `MPC_VST_PLUGINS`).
-`tools/build_device.sh` pins it to upstream 20f91bf (2026-11-13): a git checkout is checked out there, a plain download is
-checked by its content hash (`PIN_SUM`), and the build record says which.
+- **IN / OUT:** the levels in and out, with their dB numbers.
 
-## Releasing
+### SETTINGS
 
-1. Set `"version"` in `vst.json` (`major*1000 + minor*100 + patch*10`: 2100 = 2.1.0). A new plugin starts at 1.0.1 (`"version": 1010`).
-   Test builds go up in the third digit (2.0.1, 2.0.2, ...); a release goes up in the second and resets the third (2.1.0, 2.2.0, ...)
-   (the user's rule, 2026-11-13). Add a `CHANGELOG.md` entry.
-2. `tools/build_device.sh`, then `tools/make_release.sh`: it writes both zips to `dist/` and points the catalog screenshot at the
-   new tag. If you have a CPU bench result, put it in `build/bench.txt` first (Gen 1 device only). It also makes the MPC OS 3.10.1
-   parts (`tools/vst2_zips.py`): the plugin folder's `plugin.json` gets `"format": "vst2"`, each zip is checked with upstream's
-   `catalog_check.py --catalog`, and the folder-only zips `<Name>-<ver>-Gen2.zip` / `-Gen1.zip` are written. On MPC OS 3.10.1
-   or later the user copies that folder into `<drive>/VST2 Plugins/` (Preferences > Enhancements: Enable Enhancements and
-   External Plugin Support on); the internal drive's folder needs an MPC restart, a USB stick or SD card does not.
-   MPC's Sounds tile (the user's rule, 2026-12-02) is `docs/preview.png`: add `"tile": "art/tile.png"` to `vst.json` and run
-   `python3 tools/preview_tile.py` (it fits the whole picture to the 270 x 110 tile) whenever the preview changes, before building.
-3. Commit `docs/preview.png` and the rest, tag `v<version>`, and publish the GitHub release with both zips (and the two
-   folder-only zips, for 3.10.1 users installing by hand).
-4. Add `tested.json` entries for the devices you tested this version on. A Gen 2 device name must contain "Gen2", e.g.
-   `{ "version": "2.0.0", "device": "MPC One (Gen2)", "firmware": "3.10", "date": "2026-11-09" }`
-   (on MPC OS 3.10.1: `"firmware": "3.10.1"`).
-5. First release only: open a PR to open-mpc/mpc-vst-plugins adding `catalog/<id>.json` as `catalog/plugins/<id>.json`.
-   Later releases: a PR with the new screenshot tag.
+- **INPUT:** the level going into the EQ, -∞ to +24 dB (Q-Link 1).
+- **NOTES:** on: FREQ reads as a note and how far off it is (A4 +12). The knob still moves smoothly.
+- **TILT:** tilts the spectrum display (0, 1.5, 3, 4.5 or 6 dB/oct) so it looks flatter. It changes only the picture.
+- **SENDER:** on: this CTRL EQ sends its sound on **SEND BUS**, like a CTRL Duck sender. CTRL Duck receivers and any CTRL EQ band
+  with DUCK on that bus can follow it.
+- **SEND BUS:** the bus it sends on, 1 to 8.
+- **POST** (only works while SENDER is on; with SENDER off it shows off): on (the default): it sends the sound after its EQ; off: the sound before its EQ (after INPUT).
+- **DUCK LINK:** SHARED when CTRL EQ and CTRL Duck can reach each other.
 
-## Licence
+### DSP
 
-AGPL-3.0-only (`LICENSE`), like CTRL MixBus. To use another licence, change `LICENSE`, `catalog/<id>.json` and
-`tools/make_release.sh` `--license` together.
+- **DSP LOAD / DSP PEAK:** how much of the audio time CTRL EQ uses, now and at most.
+- **OVERLOADS:** how many times it ran out of time.
+- **BUILD:** which build this is.
+- **RESET PEAK:** clears DSP PEAK and OVERLOADS.
+
+### ABOUT
+
+The CTRL EQ logo, created by TonyAlonso.Tech, and the version.
+
+**Skin:** MANAGER, ASHEVILLE, BETA or OGRE. Save your project, then re-open it to see the new skin.
+
+---
+
+## Tips & Troubleshooting
+
+- **The graph is empty:** close any open menu. The graph pauses while something covers it.
+- **DUCK does nothing:** check that CTRL Duck is 1.1.7 or later and **DUCK LINK** reads SHARED, that SOURCE matches the
+  sender's bus, and that RANGE is not 0.
+- **A band doesn't move:** RANGE is 0 at Init. Cuts (Low Cut, High Cut) are not dynamic.
+
+---
+
+Licence: AGPL-3.0-only. Building from source: [docs/DEVELOPING.md](docs/DEVELOPING.md).

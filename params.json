@@ -2,36 +2,1235 @@
  "name": "CTRL EQ",
  "params": [
   {
-   "key": "in_gain",
-   "name": "In Gain",
+   "key": "tag",
+   "name": "Page Tag",
    "min": 0.0,
    "max": 1.0,
-   "default": 0.7,
+   "default": 0.0,
+   "live": true
+  },
+  {
+   "key": "sel_gain",
+   "name": "Gain",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
    "dynamic_display": true
   },
   {
-   "key": "bm_freq",
-   "name": "Bass Freq",
+   "key": "sel_freq",
+   "name": "Frequency",
    "min": 0.0,
    "max": 1.0,
-   "default": 0.4,
+   "default": 0.10034,
    "dynamic_display": true
   },
   {
-   "key": "bm_on",
-   "name": "Bass On",
+   "key": "sel_q",
+   "name": "Q",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.37664,
+   "dynamic_display": true
+  },
+  {
+   "key": "out_gain",
+   "name": "Output",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.8,
+   "dynamic_display": true
+  },
+  {
+   "key": "sel_thresh",
+   "name": "Threshold",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 1.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "sel_range",
+   "name": "Range",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "sel_attack",
+   "name": "Attack",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.60587,
+   "dynamic_display": true
+  },
+  {
+   "key": "sel_release",
+   "name": "Release",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "sel_shape",
+   "name": "Shape",
+   "options": [
+    "BELL",
+    "LOW SHELF",
+    "HIGH SHELF",
+    "LOW CUT",
+    "HIGH CUT",
+    "TILT"
+   ],
+   "default": 3
+  },
+  {
+   "key": "sel_slope",
+   "name": "Slope",
+   "options": [
+    "6 DB/OCT",
+    "12 DB/OCT",
+    "18 DB/OCT",
+    "24 DB/OCT",
+    "36 DB/OCT",
+    "48 DB/OCT",
+    "72 DB/OCT",
+    "96 DB/OCT"
+   ],
+   "default": 3
+  },
+  {
+   "key": "sel_place",
+   "name": "Mid/Side",
+   "options": [
+    "STEREO",
+    "CENTER",
+    "SIDES",
+    "LEFT",
+    "RIGHT"
+   ],
+   "default": 0
+  },
+  {
+   "key": "sel_bus",
+   "name": "Duck Source",
+   "options": [
+    "BUS 1",
+    "BUS 2",
+    "BUS 3",
+    "BUS 4",
+    "BUS 5",
+    "BUS 6",
+    "BUS 7",
+    "BUS 8"
+   ],
+   "default": 0
+  },
+  {
+   "key": "sel_duck",
+   "name": "Duck",
    "min": 0.0,
    "max": 1.0,
    "default": 0.0,
    "dynamic_display": true
   },
   {
-   "key": "out_gain",
-   "name": "Out Gain",
+   "key": "band",
+   "name": "Band",
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+   ],
+   "default": 0
+  },
+  {
+   "key": "tap_1",
+   "name": "Band 1 Tap",
    "min": 0.0,
    "max": 1.0,
-   "default": 0.8,
+   "default": 0.0,
+   "momentary": true,
+   "debounce_ms": 0
+  },
+  {
+   "key": "tap_2",
+   "name": "Band 2 Tap",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "momentary": true,
+   "debounce_ms": 0
+  },
+  {
+   "key": "tap_3",
+   "name": "Band 3 Tap",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "momentary": true,
+   "debounce_ms": 0
+  },
+  {
+   "key": "tap_4",
+   "name": "Band 4 Tap",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "momentary": true,
+   "debounce_ms": 0
+  },
+  {
+   "key": "tap_5",
+   "name": "Band 5 Tap",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "momentary": true,
+   "debounce_ms": 0
+  },
+  {
+   "key": "tap_6",
+   "name": "Band 6 Tap",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "momentary": true,
+   "debounce_ms": 0
+  },
+  {
+   "key": "tap_7",
+   "name": "Band 7 Tap",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "momentary": true,
+   "debounce_ms": 0
+  },
+  {
+   "key": "look_1",
+   "name": "Band 1 Look",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "live": true
+  },
+  {
+   "key": "look_2",
+   "name": "Band 2 Look",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "live": true
+  },
+  {
+   "key": "look_3",
+   "name": "Band 3 Look",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "live": true
+  },
+  {
+   "key": "look_4",
+   "name": "Band 4 Look",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "live": true
+  },
+  {
+   "key": "look_5",
+   "name": "Band 5 Look",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "live": true
+  },
+  {
+   "key": "look_6",
+   "name": "Band 6 Look",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "live": true
+  },
+  {
+   "key": "look_7",
+   "name": "Band 7 Look",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "live": true
+  },
+  {
+   "key": "aud_tap",
+   "name": "Audition",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "momentary": true,
+   "debounce_ms": 0
+  },
+  {
+   "key": "aud_look",
+   "name": "Audition On",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "live": true
+  },
+  {
+   "key": "b1_on",
+   "name": "B1 On",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
    "dynamic_display": true
+  },
+  {
+   "key": "b1_shape",
+   "name": "B1 Shape",
+   "options": [
+    "BELL",
+    "LOW SHELF",
+    "HIGH SHELF",
+    "LOW CUT",
+    "HIGH CUT",
+    "TILT"
+   ],
+   "default": 3
+  },
+  {
+   "key": "b1_place",
+   "name": "B1 Mid/Side",
+   "options": [
+    "STEREO",
+    "CENTER",
+    "SIDES",
+    "LEFT",
+    "RIGHT"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b1_freq",
+   "name": "B1 Freq",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.10034,
+   "dynamic_display": true
+  },
+  {
+   "key": "b1_gain",
+   "name": "B1 Gain",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b1_q",
+   "name": "B1 Q",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.37664,
+   "dynamic_display": true
+  },
+  {
+   "key": "b1_slope",
+   "name": "B1 Slope",
+   "options": [
+    "6 DB/OCT",
+    "12 DB/OCT",
+    "18 DB/OCT",
+    "24 DB/OCT",
+    "36 DB/OCT",
+    "48 DB/OCT",
+    "72 DB/OCT",
+    "96 DB/OCT"
+   ],
+   "default": 3
+  },
+  {
+   "key": "b1_thresh",
+   "name": "B1 Thresh",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 1.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b1_range",
+   "name": "B1 Range",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b1_attack",
+   "name": "B1 Attack",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.60587,
+   "dynamic_display": true
+  },
+  {
+   "key": "b1_release",
+   "name": "B1 Release",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b1_duck",
+   "name": "B1 Duck",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b1_bus",
+   "name": "B1 Source",
+   "options": [
+    "BUS 1",
+    "BUS 2",
+    "BUS 3",
+    "BUS 4",
+    "BUS 5",
+    "BUS 6",
+    "BUS 7",
+    "BUS 8"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b2_on",
+   "name": "B2 On",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b2_shape",
+   "name": "B2 Shape",
+   "options": [
+    "BELL",
+    "LOW SHELF",
+    "HIGH SHELF",
+    "LOW CUT",
+    "HIGH CUT",
+    "TILT"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b2_place",
+   "name": "B2 Mid/Side",
+   "options": [
+    "STEREO",
+    "CENTER",
+    "SIDES",
+    "LEFT",
+    "RIGHT"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b2_freq",
+   "name": "B2 Freq",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.25938,
+   "dynamic_display": true
+  },
+  {
+   "key": "b2_gain",
+   "name": "B2 Gain",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b2_q",
+   "name": "B2 Q",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.44341,
+   "dynamic_display": true
+  },
+  {
+   "key": "b2_slope",
+   "name": "B2 Slope",
+   "options": [
+    "6 DB/OCT",
+    "12 DB/OCT",
+    "18 DB/OCT",
+    "24 DB/OCT",
+    "36 DB/OCT",
+    "48 DB/OCT",
+    "72 DB/OCT",
+    "96 DB/OCT"
+   ],
+   "default": 1
+  },
+  {
+   "key": "b2_thresh",
+   "name": "B2 Thresh",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 1.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b2_range",
+   "name": "B2 Range",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b2_attack",
+   "name": "B2 Attack",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.60587,
+   "dynamic_display": true
+  },
+  {
+   "key": "b2_release",
+   "name": "B2 Release",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b2_duck",
+   "name": "B2 Duck",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b2_bus",
+   "name": "B2 Source",
+   "options": [
+    "BUS 1",
+    "BUS 2",
+    "BUS 3",
+    "BUS 4",
+    "BUS 5",
+    "BUS 6",
+    "BUS 7",
+    "BUS 8"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b3_on",
+   "name": "B3 On",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b3_shape",
+   "name": "B3 Shape",
+   "options": [
+    "BELL",
+    "LOW SHELF",
+    "HIGH SHELF",
+    "LOW CUT",
+    "HIGH CUT",
+    "TILT"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b3_place",
+   "name": "B3 Mid/Side",
+   "options": [
+    "STEREO",
+    "CENTER",
+    "SIDES",
+    "LEFT",
+    "RIGHT"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b3_freq",
+   "name": "B3 Freq",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.43368,
+   "dynamic_display": true
+  },
+  {
+   "key": "b3_gain",
+   "name": "B3 Gain",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b3_q",
+   "name": "B3 Q",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.44341,
+   "dynamic_display": true
+  },
+  {
+   "key": "b3_slope",
+   "name": "B3 Slope",
+   "options": [
+    "6 DB/OCT",
+    "12 DB/OCT",
+    "18 DB/OCT",
+    "24 DB/OCT",
+    "36 DB/OCT",
+    "48 DB/OCT",
+    "72 DB/OCT",
+    "96 DB/OCT"
+   ],
+   "default": 1
+  },
+  {
+   "key": "b3_thresh",
+   "name": "B3 Thresh",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 1.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b3_range",
+   "name": "B3 Range",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b3_attack",
+   "name": "B3 Attack",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.60587,
+   "dynamic_display": true
+  },
+  {
+   "key": "b3_release",
+   "name": "B3 Release",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b3_duck",
+   "name": "B3 Duck",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b3_bus",
+   "name": "B3 Source",
+   "options": [
+    "BUS 1",
+    "BUS 2",
+    "BUS 3",
+    "BUS 4",
+    "BUS 5",
+    "BUS 6",
+    "BUS 7",
+    "BUS 8"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b4_on",
+   "name": "B4 On",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b4_shape",
+   "name": "B4 Shape",
+   "options": [
+    "BELL",
+    "LOW SHELF",
+    "HIGH SHELF",
+    "LOW CUT",
+    "HIGH CUT",
+    "TILT"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b4_place",
+   "name": "B4 Mid/Side",
+   "options": [
+    "STEREO",
+    "CENTER",
+    "SIDES",
+    "LEFT",
+    "RIGHT"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b4_freq",
+   "name": "B4 Freq",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.56632,
+   "dynamic_display": true
+  },
+  {
+   "key": "b4_gain",
+   "name": "B4 Gain",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b4_q",
+   "name": "B4 Q",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.44341,
+   "dynamic_display": true
+  },
+  {
+   "key": "b4_slope",
+   "name": "B4 Slope",
+   "options": [
+    "6 DB/OCT",
+    "12 DB/OCT",
+    "18 DB/OCT",
+    "24 DB/OCT",
+    "36 DB/OCT",
+    "48 DB/OCT",
+    "72 DB/OCT",
+    "96 DB/OCT"
+   ],
+   "default": 1
+  },
+  {
+   "key": "b4_thresh",
+   "name": "B4 Thresh",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 1.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b4_range",
+   "name": "B4 Range",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b4_attack",
+   "name": "B4 Attack",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.60587,
+   "dynamic_display": true
+  },
+  {
+   "key": "b4_release",
+   "name": "B4 Release",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b4_duck",
+   "name": "B4 Duck",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b4_bus",
+   "name": "B4 Source",
+   "options": [
+    "BUS 1",
+    "BUS 2",
+    "BUS 3",
+    "BUS 4",
+    "BUS 5",
+    "BUS 6",
+    "BUS 7",
+    "BUS 8"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b5_on",
+   "name": "B5 On",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b5_shape",
+   "name": "B5 Shape",
+   "options": [
+    "BELL",
+    "LOW SHELF",
+    "HIGH SHELF",
+    "LOW CUT",
+    "HIGH CUT",
+    "TILT"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b5_place",
+   "name": "B5 Mid/Side",
+   "options": [
+    "STEREO",
+    "CENTER",
+    "SIDES",
+    "LEFT",
+    "RIGHT"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b5_freq",
+   "name": "B5 Freq",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.69897,
+   "dynamic_display": true
+  },
+  {
+   "key": "b5_gain",
+   "name": "B5 Gain",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b5_q",
+   "name": "B5 Q",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.44341,
+   "dynamic_display": true
+  },
+  {
+   "key": "b5_slope",
+   "name": "B5 Slope",
+   "options": [
+    "6 DB/OCT",
+    "12 DB/OCT",
+    "18 DB/OCT",
+    "24 DB/OCT",
+    "36 DB/OCT",
+    "48 DB/OCT",
+    "72 DB/OCT",
+    "96 DB/OCT"
+   ],
+   "default": 1
+  },
+  {
+   "key": "b5_thresh",
+   "name": "B5 Thresh",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 1.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b5_range",
+   "name": "B5 Range",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b5_attack",
+   "name": "B5 Attack",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.60587,
+   "dynamic_display": true
+  },
+  {
+   "key": "b5_release",
+   "name": "B5 Release",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b5_duck",
+   "name": "B5 Duck",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b5_bus",
+   "name": "B5 Source",
+   "options": [
+    "BUS 1",
+    "BUS 2",
+    "BUS 3",
+    "BUS 4",
+    "BUS 5",
+    "BUS 6",
+    "BUS 7",
+    "BUS 8"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b6_on",
+   "name": "B6 On",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b6_shape",
+   "name": "B6 Shape",
+   "options": [
+    "BELL",
+    "LOW SHELF",
+    "HIGH SHELF",
+    "LOW CUT",
+    "HIGH CUT",
+    "TILT"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b6_place",
+   "name": "B6 Mid/Side",
+   "options": [
+    "STEREO",
+    "CENTER",
+    "SIDES",
+    "LEFT",
+    "RIGHT"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b6_freq",
+   "name": "B6 Freq",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.82571,
+   "dynamic_display": true
+  },
+  {
+   "key": "b6_gain",
+   "name": "B6 Gain",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b6_q",
+   "name": "B6 Q",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.44341,
+   "dynamic_display": true
+  },
+  {
+   "key": "b6_slope",
+   "name": "B6 Slope",
+   "options": [
+    "6 DB/OCT",
+    "12 DB/OCT",
+    "18 DB/OCT",
+    "24 DB/OCT",
+    "36 DB/OCT",
+    "48 DB/OCT",
+    "72 DB/OCT",
+    "96 DB/OCT"
+   ],
+   "default": 1
+  },
+  {
+   "key": "b6_thresh",
+   "name": "B6 Thresh",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 1.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b6_range",
+   "name": "B6 Range",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b6_attack",
+   "name": "B6 Attack",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.60587,
+   "dynamic_display": true
+  },
+  {
+   "key": "b6_release",
+   "name": "B6 Release",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b6_duck",
+   "name": "B6 Duck",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b6_bus",
+   "name": "B6 Source",
+   "options": [
+    "BUS 1",
+    "BUS 2",
+    "BUS 3",
+    "BUS 4",
+    "BUS 5",
+    "BUS 6",
+    "BUS 7",
+    "BUS 8"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b7_on",
+   "name": "B7 On",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b7_shape",
+   "name": "B7 Shape",
+   "options": [
+    "BELL",
+    "LOW SHELF",
+    "HIGH SHELF",
+    "LOW CUT",
+    "HIGH CUT",
+    "TILT"
+   ],
+   "default": 2
+  },
+  {
+   "key": "b7_place",
+   "name": "B7 Mid/Side",
+   "options": [
+    "STEREO",
+    "CENTER",
+    "SIDES",
+    "LEFT",
+    "RIGHT"
+   ],
+   "default": 0
+  },
+  {
+   "key": "b7_freq",
+   "name": "B7 Freq",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.92605,
+   "dynamic_display": true
+  },
+  {
+   "key": "b7_gain",
+   "name": "B7 Gain",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b7_q",
+   "name": "B7 Q",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.44341,
+   "dynamic_display": true
+  },
+  {
+   "key": "b7_slope",
+   "name": "B7 Slope",
+   "options": [
+    "6 DB/OCT",
+    "12 DB/OCT",
+    "18 DB/OCT",
+    "24 DB/OCT",
+    "36 DB/OCT",
+    "48 DB/OCT",
+    "72 DB/OCT",
+    "96 DB/OCT"
+   ],
+   "default": 1
+  },
+  {
+   "key": "b7_thresh",
+   "name": "B7 Thresh",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 1.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b7_range",
+   "name": "B7 Range",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b7_attack",
+   "name": "B7 Attack",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.60587,
+   "dynamic_display": true
+  },
+  {
+   "key": "b7_release",
+   "name": "B7 Release",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "b7_duck",
+   "name": "B7 Duck",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "b7_bus",
+   "name": "B7 Source",
+   "options": [
+    "BUS 1",
+    "BUS 2",
+    "BUS 3",
+    "BUS 4",
+    "BUS 5",
+    "BUS 6",
+    "BUS 7",
+    "BUS 8"
+   ],
+   "default": 0
+  },
+  {
+   "key": "in_gain",
+   "name": "Input",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.7,
+   "dynamic_display": true
+  },
+  {
+   "key": "notes",
+   "name": "Notes",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "tilt",
+   "name": "Tilt",
+   "options": [
+    "0 DB/OCT",
+    "1.5 DB/OCT",
+    "3 DB/OCT",
+    "4.5 DB/OCT",
+    "6 DB/OCT"
+   ],
+   "default": 2
+  },
+  {
+   "key": "diag_rst",
+   "name": "Reset Peak",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "momentary": true,
+   "debounce_ms": 0
+  },
+  {
+   "key": "skin",
+   "name": "Skin",
+   "options": [
+    "ASHEVILLE",
+    "BETA",
+    "MANAGER",
+    "OGRE"
+   ],
+   "default": 2
+  },
+  {
+   "key": "skin_note",
+   "name": "Skin Note",
+   "options": [
+    "-",
+    "RELOAD"
+   ],
+   "default": 0
   },
   {
    "key": "m_in_l",
@@ -96,6 +1295,107 @@
    "max": 1.0,
    "default": 0.0,
    "live": true
+  },
+  {
+   "key": "dsp_load",
+   "name": "DSP Load",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "live": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "dsp_peak",
+   "name": "DSP Peak",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "live": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "overloads",
+   "name": "Overloads",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "live": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "build",
+   "name": "Build",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "live": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "link",
+   "name": "Duck Link",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "live": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "touch_x",
+   "name": "Touch X",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "touch_y",
+   "name": "Touch Y",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5,
+   "dynamic_display": true
+  },
+  {
+   "key": "send_on",
+   "name": "Duck Sender",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "send_bus",
+   "name": "Send Bus",
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+   ],
+   "default": 0
+  },
+  {
+   "key": "send_post",
+   "name": "Send Post",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 1.0,
+   "dynamic_display": true
+  },
+  {
+   "key": "send_show",
+   "name": "Send Show",
+   "options": [
+    "-",
+    "ON"
+   ],
+   "default": 0
   }
  ]
 }

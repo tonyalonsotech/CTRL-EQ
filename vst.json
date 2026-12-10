@@ -2,9 +2,10 @@
   "name": "CTRL EQ",
   "vendor": "CTRL",
   "uid": "cteq",
-  "version": 1010,
+  "version": 2000,
   "so": "ctrl_eq.so",
   "effect": true,
+  "tile": "art/tile.png",
   "params": "params.json",
   "layout": "layout.conf",
   "presets": "presets.json",
@@ -15,25 +16,35 @@
   "defines": {
     "HAS_DISPLAY_REV": 1,
     "DISPLAY_REV_NO_UPDATE": 1,
-    "DISPLAY_REV_THREAD": 1
+    "DISPLAY_REV_THREAD": 1,
+    "MODULE_SUBDIR": "\".\""
   },
   "build": {
     "root": ".",
     "sources": [
       "src/engine/plugin.c",
+      "src/engine/duck_bus.c",
       "src/ctrl/ctrl_meter.c",
       "src/ctrl/ctrl_simple.c",
-      "src/ctrl/ctrl_bassmono.c",
-      "src/ctrl/ctrl_taper.c"
+      "src/ctrl/ctrl_taper.c",
+      "src/eq/eq_bridge.cpp",
+      "src/eq/eq_engine.cpp",
+      "src/eq/filter_design.cpp",
+      "src/eq/graph_renderer.cpp",
+      "src/eq/canvas.cpp",
+      "src/eq/overlay.cpp",
+      "src/eq/drm_screen.cpp"
     ],
     "cflags": [
       "-Isrc/ctrl",
       "-Isrc/engine",
+      "-Isrc/eq",
       "-ffp-contract=off",
       "-fno-fast-math"
     ],
     "libs": [
-      "-lm"
+      "-lm",
+      "-ldl"
     ]
   },
   "art": "html",

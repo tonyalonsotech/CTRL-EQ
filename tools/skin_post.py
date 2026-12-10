@@ -36,6 +36,63 @@ def _skin_layout():
     return p if os.environ.get("SKIN") and os.path.exists(p) else None
 
 BACKDROP = "shBackdrop"
+TOUCH_IMG = "sh_touch.png"
+
+
+def rows_first(tui, defs, keys):
+    """(CTRL EQ 1.1.5: gen_layout.POP_ROWS_FIRST) the renderer fills a many-column menu list column by column (1 3 5 7 / 2 4 6 8); these
+    menus' options swap places so it reads row by row (1 2 3 4 / 5 6 7 8). Returns how many lists."""
+    import re
+    byname = {d["key"]: d["value"] for d in defs}
+    done = 0
+    for tab in tui["pageData"]["tabs"]:
+        page = tab["componentDefinition"] if "componentDefinition" in tab else byname[tab["componentName"]]
+        for key in keys or ():
+            opts = {}
+            for c in page["componentsData"]:
+                m = re.match(r"shPopOpt_\d+_%s_(\d+)$" % re.escape(key), c["componentData"]["type"])
+                if m:
+                    opts[int(m.group(1))] = c
+            if not opts:
+                continue
+            boxes = {o: [float(v) for v in c["bounds"]["bounds"].split()] for o, c in opts.items()}
+            xs, ys = sorted({b[0] for b in boxes.values()}), sorted({b[1] for b in boxes.values()})
+            cols = len(xs)
+            for o, c in opts.items():
+                b = boxes[o]
+                c["bounds"]["bounds"] = "%g %g %g %g" % (xs[o % cols], ys[o // cols], b[2], b[3])
+            done += 1
+    return done
+
+
+def touch_pad(tui, defs, ps_dir, spec):
+    """(CTRL EQ 1.1.2, the standalone 1.0.x's touch: gen_layout.TOUCH_PAD) an MPC touch pad (XYPad) over a page's live area, its X and
+    Y written to two parameters; its puck a fully clear picture, so MPC never draws a colour into the live area (the overlay paints only
+    while the area shows its own colours). It goes just above the page's background picture, under everything else, so the controls
+    and the open menus over it keep their taps. Returns 1 when added."""
+    if not spec:
+        return 0
+    from PIL import Image
+    Image.new("RGBA", (2, 2), (0, 0, 0, 0)).save(os.path.join(ps_dir, TOUCH_IMG))
+    keys = [p["key"] for p in json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "params.json"),
+                                             encoding="utf-8"))["params"]]
+    byname = {d["key"]: d["value"] for d in defs}
+    for tab in tui["pageData"]["tabs"]:
+        if tab["tabName"] != spec["page"]:
+            continue
+        page = tab["componentDefinition"] if "componentDefinition" in tab else byname[tab["componentName"]]
+        comps = page["componentsData"]
+        at = next((i + 1 for i, c in enumerate(comps) if c["componentData"].get("name") == "Background"), 0)
+        comps.insert(at, {"version": 2,
+                          "componentData": {"version": 1, "name": "touch", "type": "XYPad",
+                                            "data": {"version": 1, "xPositionHandle": "Parameter %d" % keys.index(spec["x"]),
+                                                     "yPositionHandle": "Parameter %d" % keys.index(spec["y"]), "image": TOUCH_IMG}},
+                          "handle remapping": {"version": 1, "map": []},
+                          "bounds": {"version": 2, "acceptsHWFocus": "No", "showWhenDataModelInvalid": "Show", "whenVisible": "Always",
+                                     "boundsType": "Absolute", "bounds": "%d %d %d %d" % tuple(spec["box"]),
+                                     "additionalInvalidatingHandles": []}})
+        return 1
+    sys.exit("skin_post: TOUCH_PAD page %s not found" % spec["page"])
 
 
 def backdrops(tui, defs):
@@ -110,10 +167,12 @@ def main():
 
     import gen_layout as G   # its ring settings, if any (the default: every page's rings take in names and readouts)
     rings = qlink_rings.sized_rings(tui, kept, getattr(G, "QLINK_RING_FULL", None), getattr(G, "RING_EXTRA", None), layout_conf=_skin_layout(),
-                                       small=getattr(G, "RING_SMALL", None))
+                                       small=getattr(G, "RING_SMALL", None), at=getattr(G, "RING_AT", None))
     follow = qlink_follow.follow(tui, kept, os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                  getattr(G, "QLINK_BUTTONS", None), getattr(G, "QLINK_FOLLOW_OFF", ()), layout_conf=_skin_layout())
     follow = sum(len(v) for c in follow.values() for v in c.values())
+    pads = touch_pad(tui, kept, os.path.dirname(path), getattr(G, "TOUCH_PAD", None))
+    rows_first(tui, kept, getattr(G, "POP_ROWS_FIRST", ()))
     kept.append(backdrops(tui, kept))
     have = {d["key"] for d in kept}
     used = set()
@@ -137,8 +196,18 @@ def main():
     text = json.dumps(tui, separators=(",", ":"))
     open(path, "w", encoding="utf-8").write(text)
     print("skin_post: %d definitions merged into %d; TUI.json %.1f MB -> %.1f MB; %d menu backdrops; %d Q-Link rings; "
-          "%d buttons select their Q-Link bank" % (len(defs), len(kept), before / 1e6, len(text) / 1e6, backdrops.count, rings, follow))
+          "%d buttons select their Q-Link bank; %d touch pads" % (len(defs), len(kept), before / 1e6, len(text) / 1e6, backdrops.count, rings,
+                                                         follow, pads))
+
+
+def entry():
+    """(1.0.4) the usual post-processing on this build (ASHEVILLE), then the skin set: BETA built beside it from layout_beta.conf, the
+    two merged (tools/skinset.py, as CTRL Duck's); the engine's SKIN menu switches them (src/ctrl/ctrl_skin.h)."""
+    import skinset
+    main()
+    if not skinset.post_only():
+        skinset.make(sys.argv[1], os.path.abspath(__file__))
 
 
 if __name__ == "__main__":
-    main()
+    entry()

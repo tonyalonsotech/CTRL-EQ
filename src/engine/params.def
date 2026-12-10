@@ -5,39 +5,213 @@
  * APPEND ONLY, never insert, reorder or rename a shipped key (params.lock, written by the first build, enforces it).
  *
  *   PRM(ID, "key", "Display name", KIND, default, "options")      display name: at most 12 characters (an MPC label)
- *   KIND: SW    an on/off switch: 0..1 kept exactly as the host sends it, off below 0.5, on from 0.5. On screen a tap toggle,
- *               touchscreen only, never on a Q-Link (house style since 2026-11-10: tools/gen_layout.py switch())
+ *   KIND: SW    an on/off switch: 0..1 kept exactly as the host sends it, off below 0.5, on from 0.5
  *         OPT   option list, options separated by |  (default = option index)
  *         KNOB  0..1 on the wire; plugin.c fmt() gives the on-screen text
  *         METER 0..1, driven by the engine (display only, never saved)
+ *         READ  live text the engine writes (a readout), never saved
+ *         TRIG  a tap fires it; the wrapper reports it back to 0 (no debounce: a tap on a drawn button arrives as two presses,
+ *               finger down and finger up, mpc-vst-plugins docs/PORTING.md; the engine tells them apart, as CTRL DJ's)
  *   The defaults ARE the stock "Init" preset.
  *
- * House rule: "_on" = a stage's true-bypass switch, 1 = the stage processes, 0 = bypassed (the switch is ON, purple, while the stage
- * works), so the screen shows the signal path. Order below = the order of the controls on the pages (tools/gen_layout.py). */
+ * CTRL EQ (the user's redesign, 2026-12-10; UID cteq; docs/Changes.md, docs/exampleui.png): a 7-band dynamic parametric EQ whose
+ * graph the plugin paints straight onto the MPC screen (src/eq/). No MIX column (a house exception, as CTRL Wave):
+ *   MAIN     BAND (the band buttons 1-7; GAIN, FREQ, Q, OUT on Q-Link bank A) | SPECTRUM (the live graph; under it AUDITION, SHAPE,
+ *            SLOPE, MID/SIDE, SOURCE, DUCK) | DYNAMIC (THRESH, RANGE, ATTACK, RELEASE on Q-Link bank B)
+ *   UTILITY  IN / OUT meters | SETTINGS (INPUT, NOTES, TILT) | DSP | ABOUT (the SKIN menu)
+ * Signal: in -> INPUT -> [IN meter, analyser in] -> the 7 bands (AUDITION) -> [analyser out] -> OUTPUT -> [OUT meter] -> out.
+ *
+ * The knobs and menus on MAIN show the SELECTED band: the sel_* parameters are its stand-ins (not saved; plugin.c keeps them equal
+ * to that band's own b<n>_* parameters and reports them when the band changes, mpc_engine_changed(), so the screen and the Q-Links
+ * follow). Each band's own parameters are what states and presets keep, and what automation of one band uses. */
 
-/* ---- the CTRL standard controls, in every effect (from CTRL MixBus: same keys, ranges, defaults and on-screen text) ----
- * On screen: the first column, top to bottom (Q-Link bank A). Signal flow: Input Gain -> [IN meter] -> Bass Width -> the
- * plugin's own stages -> Output -> [OUT meter].
- * IN GAIN    -inf..+24 dB, 0.70 = 0 dB      (src/ctrl/ctrl_taper.h CTRL_IN_N0 / CTRL_IN_MAX_DB)
- * BASS FREQ  40..400 Hz, log: below it the bass is mono (src/ctrl/ctrl_bassmono.h)
- * BASS WIDTH ON/OFF: off by default, so Init leaves the sound untouched
- * OUTPUT     -inf..+12 dB, 0.80 = 0 dB      (CTRL_OUT_N0 / CTRL_OUT_MAX_DB) */
-PRM(IN_GAIN,  "in_gain",   "In Gain",   KNOB,  0.70,   "")
-PRM(BM_FREQ,  "bm_freq",   "Bass Freq", KNOB,  0.40,   "")
-PRM(BM_ON,    "bm_on",     "Bass On",   SW,    0.0,    "")
-PRM(OUT_GAIN, "out_gain",  "Out Gain",  KNOB,  0.80,   "")
+/* ---- display only: the page's marker strips (art/tag_a.png, tag_b.png: 64 frames) show this instance's number (frame n = n / 63),
+ * so the overlay finds this instance's page on the screen. Index 0: MPC nudges parameter 0 on every prepare, and a meter ignores it. */
+PRM(TAG,       "tag",        "Page Tag",    METER, 0,      "")
 
-/* ---- the plugin's own parameters: add them HERE (before the first release), in the order of their controls ---- */
+/* ---- MAIN: the selected band (stand-ins, never saved) ----
+ * GAIN -30..+30 dB (0.5 = 0); FREQ 20 Hz..20 kHz (log; NOTES: shown as a note); Q 0.1..18 (log); THRESH -72..0 dB; RANGE -30..+30 dB
+ * (0.5 = 0: static, the Init); ATTACK 0.1..200 ms, RELEASE 5..2000 ms (log). The defaults are band 1's (selected at Init). */
+PRM(SEL_GAIN,  "sel_gain",   "Gain",        KNOB,  0.5,    "")
+PRM(SEL_FREQ,  "sel_freq",   "Frequency",   KNOB,  0.10034, "")
+PRM(SEL_Q,     "sel_q",      "Q",           KNOB,  0.37664, "")
+/* OUTPUT, the last stage: -inf..+12 dB, 0.80 = 0 dB (the CTRL house taper, src/ctrl/ctrl_taper.h) */
+PRM(OUT_GAIN,  "out_gain",   "Output",      KNOB,  0.80,   "")
+PRM(SEL_THR,   "sel_thresh", "Threshold",   KNOB,  1,    "")
+PRM(SEL_RANGE, "sel_range",  "Range",       KNOB,  0.5,    "")
+PRM(SEL_ATK,   "sel_attack", "Attack",      KNOB,  0.60587, "")
+PRM(SEL_REL,   "sel_release","Release",     KNOB,  0.5,    "")
+/* the strip under the graph: SHAPE, SLOPE, MID/SIDE, SOURCE (menus), DUCK (on/off); AUDITION below */
+PRM(SEL_SHAPE, "sel_shape",  "Shape",       OPT,   3,      "BELL|LOW SHELF|HIGH SHELF|LOW CUT|HIGH CUT|TILT")
+PRM(SEL_SLOPE, "sel_slope",  "Slope",       OPT,   3,      "6 DB/OCT|12 DB/OCT|18 DB/OCT|24 DB/OCT|36 DB/OCT|48 DB/OCT|72 DB/OCT|96 DB/OCT")
+PRM(SEL_PLACE, "sel_place",  "Mid/Side",    OPT,   0,      "STEREO|CENTER|SIDES|LEFT|RIGHT")
+PRM(SEL_BUS,   "sel_bus",    "Duck Source", OPT,   0,      "BUS 1|BUS 2|BUS 3|BUS 4|BUS 5|BUS 6|BUS 7|BUS 8")
+PRM(SEL_DUCK,  "sel_duck",   "Duck",        SW,    0,      "")
 
+/* ---- the band buttons: BAND (saved) is the selected band. A tap on an OFF band turns it on and selects it; on an ON band, selects it;
+ * a double tap on an ON band turns it off (the user's spec). tap_<n>: that button's presses; look_<n>: its picture (frames: 0 off,
+ * 1 on, 2 off and selected, 3 on and selected) */
+PRM(BAND,      "band",       "Band",        OPT,   0,      "1|2|3|4|5|6|7")
+PRM(TAP_1,     "tap_1",      "Band 1 Tap",  TRIG,  0,      "")
+PRM(TAP_2,     "tap_2",      "Band 2 Tap",  TRIG,  0,      "")
+PRM(TAP_3,     "tap_3",      "Band 3 Tap",  TRIG,  0,      "")
+PRM(TAP_4,     "tap_4",      "Band 4 Tap",  TRIG,  0,      "")
+PRM(TAP_5,     "tap_5",      "Band 5 Tap",  TRIG,  0,      "")
+PRM(TAP_6,     "tap_6",      "Band 6 Tap",  TRIG,  0,      "")
+PRM(TAP_7,     "tap_7",      "Band 7 Tap",  TRIG,  0,      "")
+PRM(LOOK_1,    "look_1",     "Band 1 Look", METER, 0,      "")
+PRM(LOOK_2,    "look_2",     "Band 2 Look", METER, 0,      "")
+PRM(LOOK_3,    "look_3",     "Band 3 Look", METER, 0,      "")
+PRM(LOOK_4,    "look_4",     "Band 4 Look", METER, 0,      "")
+PRM(LOOK_5,    "look_5",     "Band 5 Look", METER, 0,      "")
+PRM(LOOK_6,    "look_6",     "Band 6 Look", METER, 0,      "")
+PRM(LOOK_7,    "look_7",     "Band 7 Look", METER, 0,      "")
+/* AUDITION: a tap turns it on or off; held (longer than 300 ms from off), it is on only while held. On: only the selected band's
+ * region of the input is heard. Never saved. aud_look: its picture (0 off, 1 on) */
+PRM(AUD_TAP,   "aud_tap",    "Audition",    TRIG,  0,      "")
+PRM(AUD_LOOK,  "aud_look",   "Audition On", METER, 0,      "")
 
-/* ---- display only: the IN / OUT meters at the far left of a page (-60..0 dB in 3 dB segments, src/ctrl/ctrl_meter.h) and the dB
- * number under each pair (its peak, held 1 s: the whole dB and the tenth, frames of art/readout_*.png, src/ctrl/ctrl_readout.h).
- * Keep these key names: tools/gen_layout.py meters() uses m_<stem>_l/r and <stem>_db_i/t. */
-PRM(M_IN_L,   "m_in_l",    "In L",      METER, 0,      "")
-PRM(M_IN_R,   "m_in_r",    "In R",      METER, 0,      "")
-PRM(M_OUT_L,  "m_out_l",   "Out L",     METER, 0,      "")
-PRM(M_OUT_R,  "m_out_r",   "Out R",     METER, 0,      "")
-PRM(IN_DB_I,  "in_db_i",   "In dB",     METER, 0,      "")
-PRM(IN_DB_T,  "in_db_t",   "In dB .1",  METER, 0,      "")
-PRM(OUT_DB_I, "out_db_i",  "Out dB",    METER, 0,      "")
-PRM(OUT_DB_T, "out_db_t",  "Out dB .1", METER, 0,      "")
+/* ---- the seven bands (what states, presets and automation keep). Init: every band off, so the sound is untouched; band 1 a LOW CUT
+ * at 40 Hz, 24 dB/oct, band 7 a HIGH SHELF at 12 kHz, the rest BELLs at 120 Hz .. 6 kHz; dynamics static (RANGE 0 dB, THRESH 0 dB) */
+PRM(B1_ON,     "b1_on",      "B1 On",       SW,    0,      "")
+PRM(B1_SHAPE,  "b1_shape",   "B1 Shape",    OPT,   3,      "BELL|LOW SHELF|HIGH SHELF|LOW CUT|HIGH CUT|TILT")
+PRM(B1_PLACE,  "b1_place",   "B1 Mid/Side", OPT,   0,      "STEREO|CENTER|SIDES|LEFT|RIGHT")
+PRM(B1_FREQ,   "b1_freq",    "B1 Freq",     KNOB,  0.10034, "")
+PRM(B1_GAIN,   "b1_gain",    "B1 Gain",     KNOB,  0.5,    "")
+PRM(B1_Q,      "b1_q",       "B1 Q",        KNOB,  0.37664, "")
+PRM(B1_SLOPE,  "b1_slope",   "B1 Slope",    OPT,   3,      "6 DB/OCT|12 DB/OCT|18 DB/OCT|24 DB/OCT|36 DB/OCT|48 DB/OCT|72 DB/OCT|96 DB/OCT")
+PRM(B1_THR,    "b1_thresh",  "B1 Thresh",   KNOB,  1.0,    "")
+PRM(B1_RANGE,  "b1_range",   "B1 Range",    KNOB,  0.5,    "")
+PRM(B1_ATK,    "b1_attack",  "B1 Attack",   KNOB,  0.60587, "")
+PRM(B1_REL,    "b1_release", "B1 Release",  KNOB,  0.5,    "")
+PRM(B1_DUCK,   "b1_duck",    "B1 Duck",     SW,    0,      "")
+PRM(B1_BUS,    "b1_bus",     "B1 Source",   OPT,   0,      "BUS 1|BUS 2|BUS 3|BUS 4|BUS 5|BUS 6|BUS 7|BUS 8")
+PRM(B2_ON,     "b2_on",      "B2 On",       SW,    0,      "")
+PRM(B2_SHAPE,  "b2_shape",   "B2 Shape",    OPT,   0,      "BELL|LOW SHELF|HIGH SHELF|LOW CUT|HIGH CUT|TILT")
+PRM(B2_PLACE,  "b2_place",   "B2 Mid/Side", OPT,   0,      "STEREO|CENTER|SIDES|LEFT|RIGHT")
+PRM(B2_FREQ,   "b2_freq",    "B2 Freq",     KNOB,  0.25938, "")
+PRM(B2_GAIN,   "b2_gain",    "B2 Gain",     KNOB,  0.5,    "")
+PRM(B2_Q,      "b2_q",       "B2 Q",        KNOB,  0.44341, "")
+PRM(B2_SLOPE,  "b2_slope",   "B2 Slope",    OPT,   1,      "6 DB/OCT|12 DB/OCT|18 DB/OCT|24 DB/OCT|36 DB/OCT|48 DB/OCT|72 DB/OCT|96 DB/OCT")
+PRM(B2_THR,    "b2_thresh",  "B2 Thresh",   KNOB,  1.0,    "")
+PRM(B2_RANGE,  "b2_range",   "B2 Range",    KNOB,  0.5,    "")
+PRM(B2_ATK,    "b2_attack",  "B2 Attack",   KNOB,  0.60587, "")
+PRM(B2_REL,    "b2_release", "B2 Release",  KNOB,  0.5,    "")
+PRM(B2_DUCK,   "b2_duck",    "B2 Duck",     SW,    0,      "")
+PRM(B2_BUS,    "b2_bus",     "B2 Source",   OPT,   0,      "BUS 1|BUS 2|BUS 3|BUS 4|BUS 5|BUS 6|BUS 7|BUS 8")
+PRM(B3_ON,     "b3_on",      "B3 On",       SW,    0,      "")
+PRM(B3_SHAPE,  "b3_shape",   "B3 Shape",    OPT,   0,      "BELL|LOW SHELF|HIGH SHELF|LOW CUT|HIGH CUT|TILT")
+PRM(B3_PLACE,  "b3_place",   "B3 Mid/Side", OPT,   0,      "STEREO|CENTER|SIDES|LEFT|RIGHT")
+PRM(B3_FREQ,   "b3_freq",    "B3 Freq",     KNOB,  0.43368, "")
+PRM(B3_GAIN,   "b3_gain",    "B3 Gain",     KNOB,  0.5,    "")
+PRM(B3_Q,      "b3_q",       "B3 Q",        KNOB,  0.44341, "")
+PRM(B3_SLOPE,  "b3_slope",   "B3 Slope",    OPT,   1,      "6 DB/OCT|12 DB/OCT|18 DB/OCT|24 DB/OCT|36 DB/OCT|48 DB/OCT|72 DB/OCT|96 DB/OCT")
+PRM(B3_THR,    "b3_thresh",  "B3 Thresh",   KNOB,  1.0,    "")
+PRM(B3_RANGE,  "b3_range",   "B3 Range",    KNOB,  0.5,    "")
+PRM(B3_ATK,    "b3_attack",  "B3 Attack",   KNOB,  0.60587, "")
+PRM(B3_REL,    "b3_release", "B3 Release",  KNOB,  0.5,    "")
+PRM(B3_DUCK,   "b3_duck",    "B3 Duck",     SW,    0,      "")
+PRM(B3_BUS,    "b3_bus",     "B3 Source",   OPT,   0,      "BUS 1|BUS 2|BUS 3|BUS 4|BUS 5|BUS 6|BUS 7|BUS 8")
+PRM(B4_ON,     "b4_on",      "B4 On",       SW,    0,      "")
+PRM(B4_SHAPE,  "b4_shape",   "B4 Shape",    OPT,   0,      "BELL|LOW SHELF|HIGH SHELF|LOW CUT|HIGH CUT|TILT")
+PRM(B4_PLACE,  "b4_place",   "B4 Mid/Side", OPT,   0,      "STEREO|CENTER|SIDES|LEFT|RIGHT")
+PRM(B4_FREQ,   "b4_freq",    "B4 Freq",     KNOB,  0.56632, "")
+PRM(B4_GAIN,   "b4_gain",    "B4 Gain",     KNOB,  0.5,    "")
+PRM(B4_Q,      "b4_q",       "B4 Q",        KNOB,  0.44341, "")
+PRM(B4_SLOPE,  "b4_slope",   "B4 Slope",    OPT,   1,      "6 DB/OCT|12 DB/OCT|18 DB/OCT|24 DB/OCT|36 DB/OCT|48 DB/OCT|72 DB/OCT|96 DB/OCT")
+PRM(B4_THR,    "b4_thresh",  "B4 Thresh",   KNOB,  1.0,    "")
+PRM(B4_RANGE,  "b4_range",   "B4 Range",    KNOB,  0.5,    "")
+PRM(B4_ATK,    "b4_attack",  "B4 Attack",   KNOB,  0.60587, "")
+PRM(B4_REL,    "b4_release", "B4 Release",  KNOB,  0.5,    "")
+PRM(B4_DUCK,   "b4_duck",    "B4 Duck",     SW,    0,      "")
+PRM(B4_BUS,    "b4_bus",     "B4 Source",   OPT,   0,      "BUS 1|BUS 2|BUS 3|BUS 4|BUS 5|BUS 6|BUS 7|BUS 8")
+PRM(B5_ON,     "b5_on",      "B5 On",       SW,    0,      "")
+PRM(B5_SHAPE,  "b5_shape",   "B5 Shape",    OPT,   0,      "BELL|LOW SHELF|HIGH SHELF|LOW CUT|HIGH CUT|TILT")
+PRM(B5_PLACE,  "b5_place",   "B5 Mid/Side", OPT,   0,      "STEREO|CENTER|SIDES|LEFT|RIGHT")
+PRM(B5_FREQ,   "b5_freq",    "B5 Freq",     KNOB,  0.69897, "")
+PRM(B5_GAIN,   "b5_gain",    "B5 Gain",     KNOB,  0.5,    "")
+PRM(B5_Q,      "b5_q",       "B5 Q",        KNOB,  0.44341, "")
+PRM(B5_SLOPE,  "b5_slope",   "B5 Slope",    OPT,   1,      "6 DB/OCT|12 DB/OCT|18 DB/OCT|24 DB/OCT|36 DB/OCT|48 DB/OCT|72 DB/OCT|96 DB/OCT")
+PRM(B5_THR,    "b5_thresh",  "B5 Thresh",   KNOB,  1.0,    "")
+PRM(B5_RANGE,  "b5_range",   "B5 Range",    KNOB,  0.5,    "")
+PRM(B5_ATK,    "b5_attack",  "B5 Attack",   KNOB,  0.60587, "")
+PRM(B5_REL,    "b5_release", "B5 Release",  KNOB,  0.5,    "")
+PRM(B5_DUCK,   "b5_duck",    "B5 Duck",     SW,    0,      "")
+PRM(B5_BUS,    "b5_bus",     "B5 Source",   OPT,   0,      "BUS 1|BUS 2|BUS 3|BUS 4|BUS 5|BUS 6|BUS 7|BUS 8")
+PRM(B6_ON,     "b6_on",      "B6 On",       SW,    0,      "")
+PRM(B6_SHAPE,  "b6_shape",   "B6 Shape",    OPT,   0,      "BELL|LOW SHELF|HIGH SHELF|LOW CUT|HIGH CUT|TILT")
+PRM(B6_PLACE,  "b6_place",   "B6 Mid/Side", OPT,   0,      "STEREO|CENTER|SIDES|LEFT|RIGHT")
+PRM(B6_FREQ,   "b6_freq",    "B6 Freq",     KNOB,  0.82571, "")
+PRM(B6_GAIN,   "b6_gain",    "B6 Gain",     KNOB,  0.5,    "")
+PRM(B6_Q,      "b6_q",       "B6 Q",        KNOB,  0.44341, "")
+PRM(B6_SLOPE,  "b6_slope",   "B6 Slope",    OPT,   1,      "6 DB/OCT|12 DB/OCT|18 DB/OCT|24 DB/OCT|36 DB/OCT|48 DB/OCT|72 DB/OCT|96 DB/OCT")
+PRM(B6_THR,    "b6_thresh",  "B6 Thresh",   KNOB,  1.0,    "")
+PRM(B6_RANGE,  "b6_range",   "B6 Range",    KNOB,  0.5,    "")
+PRM(B6_ATK,    "b6_attack",  "B6 Attack",   KNOB,  0.60587, "")
+PRM(B6_REL,    "b6_release", "B6 Release",  KNOB,  0.5,    "")
+PRM(B6_DUCK,   "b6_duck",    "B6 Duck",     SW,    0,      "")
+PRM(B6_BUS,    "b6_bus",     "B6 Source",   OPT,   0,      "BUS 1|BUS 2|BUS 3|BUS 4|BUS 5|BUS 6|BUS 7|BUS 8")
+PRM(B7_ON,     "b7_on",      "B7 On",       SW,    0,      "")
+PRM(B7_SHAPE,  "b7_shape",   "B7 Shape",    OPT,   2,      "BELL|LOW SHELF|HIGH SHELF|LOW CUT|HIGH CUT|TILT")
+PRM(B7_PLACE,  "b7_place",   "B7 Mid/Side", OPT,   0,      "STEREO|CENTER|SIDES|LEFT|RIGHT")
+PRM(B7_FREQ,   "b7_freq",    "B7 Freq",     KNOB,  0.92605, "")
+PRM(B7_GAIN,   "b7_gain",    "B7 Gain",     KNOB,  0.5,    "")
+PRM(B7_Q,      "b7_q",       "B7 Q",        KNOB,  0.44341, "")
+PRM(B7_SLOPE,  "b7_slope",   "B7 Slope",    OPT,   1,      "6 DB/OCT|12 DB/OCT|18 DB/OCT|24 DB/OCT|36 DB/OCT|48 DB/OCT|72 DB/OCT|96 DB/OCT")
+PRM(B7_THR,    "b7_thresh",  "B7 Thresh",   KNOB,  1.0,    "")
+PRM(B7_RANGE,  "b7_range",   "B7 Range",    KNOB,  0.5,    "")
+PRM(B7_ATK,    "b7_attack",  "B7 Attack",   KNOB,  0.60587, "")
+PRM(B7_REL,    "b7_release", "B7 Release",  KNOB,  0.5,    "")
+PRM(B7_DUCK,   "b7_duck",    "B7 Duck",     SW,    0,      "")
+PRM(B7_BUS,    "b7_bus",     "B7 Source",   OPT,   0,      "BUS 1|BUS 2|BUS 3|BUS 4|BUS 5|BUS 6|BUS 7|BUS 8")
+
+/* ---- UTILITY page, SETTINGS bank ----
+ * INPUT   -inf..+24 dB, 0.70 = 0 dB (the house taper): the level into the EQ (and the IN meter, the analyser's "before")
+ * NOTES   on: FREQ shows the nearest note and its cents ("A4 +12") instead of Hz; it still turns smoothly in Hz
+ * TILT    the analyser's slope round 1 kHz, so a mix reads flat (the picture only; the sound is never changed) */
+PRM(IN_GAIN,   "in_gain",    "Input",       KNOB,  0.70,   "")
+PRM(NOTES,     "notes",      "Notes",       SW,    0,      "")
+PRM(TILT,      "tilt",       "Tilt",        OPT,   2,      "0 DB/OCT|1.5 DB/OCT|3 DB/OCT|4.5 DB/OCT|6 DB/OCT")
+PRM(DIAG_RST,  "diag_rst",   "Reset Peak",  TRIG,  0,      "")     /* DSP bank: DSP PEAK and OVERLOADS back to 0 */
+/* ABOUT: the SKIN menu (MANAGER the default; the house skins). A pick copies that skin's files up (src/ctrl/ctrl_skin.h); it shows once
+ * the project is reloaded. Plugin Skins/ui.txt is the truth: never saved, not in presets. SKIN_NOTE: RELOAD while the skin picked is
+ * not the one shown. */
+PRM(SKIN,      "skin",       "Skin",        OPT,   2,      "ASHEVILLE|BETA|MANAGER|OGRE")
+PRM(SKIN_NOTE, "skin_note",  "Skin Note",   OPT,   0,      "-|RELOAD")
+
+/* ---- display only: the IN and OUT meters (-60..0 dB in 3 dB segments, src/ctrl/ctrl_meter.h) and their dB numbers (the peak, held
+ * 1 s); the DSP bank (as CTRL MultiBand's): DSP LOAD, DSP PEAK (the highest since RESET PEAK), OVERLOADS (blocks that took longer than
+ * the audio they made), BUILD (the version and the MPC generation), LINK (whether CTRL Duck's buses reach this plugin) */
+PRM(M_IN_L,    "m_in_l",     "In L",        METER, 0,      "")
+PRM(M_IN_R,    "m_in_r",     "In R",        METER, 0,      "")
+PRM(M_OUT_L,   "m_out_l",    "Out L",       METER, 0,      "")
+PRM(M_OUT_R,   "m_out_r",    "Out R",       METER, 0,      "")
+PRM(IN_DB_I,   "in_db_i",    "In dB",       METER, 0,      "")
+PRM(IN_DB_T,   "in_db_t",    "In dB .1",    METER, 0,      "")
+PRM(OUT_DB_I,  "out_db_i",   "Out dB",      METER, 0,      "")
+PRM(OUT_DB_T,  "out_db_t",   "Out dB .1",   METER, 0,      "")
+PRM(DSP_LOAD,  "dsp_load",   "DSP Load",    READ,  0,      "")
+PRM(DSP_PEAK,  "dsp_peak",   "DSP Peak",    READ,  0,      "")
+PRM(OVERLOADS, "overloads",  "Overloads",   READ,  0,      "")
+PRM(BUILD,     "build",      "Build",       READ,  0,      "")
+PRM(LINK,      "link",       "Duck Link",   READ,  0,      "")
+
+/* ---- (1.1.2) touch on the graph, as the standalone 1.0.x (the user: "tapping and dragging on screen works in the original build"): an
+ * MPC touch pad over the live area (tools/skin_post.py touch_pad()) writes these two; X 0..1 left to right, Y 0..1 bottom to top (as
+ * the standalone measured on the user's MPC). A touch near a band's point drags it; elsewhere it moves the selected band there (and
+ * turns it on). Across: FREQ; up and down: GAIN, or Q for a cut. Never saved. */
+PRM(TOUCH_X,   "touch_x",    "Touch X",     KNOB,  0.5,    "")
+PRM(TOUCH_Y,   "touch_y",    "Touch Y",     KNOB,  0.5,    "")
+
+/* ---- (1.1.4) the user: "a SENDER button, so that an instance of CTRL EQ can be set as a duck sender, to be received by other duck
+ * plugins and eq plugins" (UTILITY, SETTINGS, under DUCK LINK). On: this instance publishes its sound after INPUT (before the bands,
+ * as CTRL Duck's SENDER sends what comes in) on SEND BUS, CTRL Duck's buses 1-8 (src/engine/duck_bus.c), for CTRL Duck RECEIVERs and
+ * any CTRL EQ band with DUCK on that SOURCE. */
+PRM(SEND_ON,   "send_on",    "Duck Sender", SW,    0,      "")
+PRM(SEND_BUS,  "send_bus",   "Send Bus",    OPT,   0,      "1|2|3|4|5|6|7|8")   /* (1.1.5) 1-8: its list 2 rows of 4 */
+
+/* ---- (1.1.5) the user: "a POST button in between the send bus menu and duck link" (shown while SENDER is on). On (Init): the sound
+ * after the seven bands, before OUTPUT; off: after INPUT, before the bands (1.1.4's). */
+PRM(SEND_POST, "send_post",  "Send Post",   SW,    1,      "")
+/* (1.1.5) the engine's copy of SENDER as an option (the layout's when= needs one): shows POST. Never saved. */
+PRM(SEND_SHOW, "send_show",  "Send Show",   OPT,   0,      "-|ON")

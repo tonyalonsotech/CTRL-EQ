@@ -13,6 +13,8 @@ Optional settings in tools/gen_layout.py:
   RING_SMALL = {"PAGE": {column: size}}   (the user, 2026-12-05) that column's ring is a size x size box, so MPC shows only its
                                      Q marker: at the top left of the column's top knob, its right edge SMALL_DX px left of the
                                      knob's centre (clear of the dot ring), its top SMALL_TOP (just under the banks' title bars)
+  RING_AT = {"PAGE": {column: (x, y, size)}}   (CTRL EQ, 2026-12-10) that column's ring a size x size box at page (x, y): a bank's
+                                     own top left corner, where the column's top knob stands too far in for RING_SMALL
 
 MPC draws the ring over everything, open menus included, and no skin flag hides it (CTRL Giant 1.2.8). MPC chooses its colour.
 """
@@ -58,9 +60,9 @@ def refs(comp):
     return {int(v) for v in re.findall(r"Parameter (\d+)", json.dumps(comp.get("handle remapping", {})))}
 
 
-def sized_rings(tui, defs, full_pages=None, extra=None, params_json=None, layout_conf=None, small=None):
+def sized_rings(tui, defs, full_pages=None, extra=None, params_json=None, layout_conf=None, small=None, at=None):
     """Size every page's Q-Link rings (qlinkBoundsData, one per column) in place. Returns how many."""
-    extra, small = extra or {}, small or {}
+    extra, small, at = extra or {}, small or {}, at or {}
     keys = [p["key"] for p in json.load(open(params_json or os.path.join(ROOT, "params.json"), encoding="utf-8"))["params"]]
     index = {k: i for i, k in enumerate(keys)}
     lay, byname = layout_tabs(layout_conf or os.path.join(ROOT, "layout.conf")), {d["key"]: d["value"] for d in defs}
@@ -118,6 +120,10 @@ def sized_rings(tui, defs, full_pages=None, extra=None, params_json=None, layout
                 if size and knobs:
                     kx = min(knobs, key=lambda k: k[1])[0]          # the column's top knob
                     box = [kx - SMALL_DX - size, SMALL_TOP, kx - SMALL_DX, SMALL_TOP + size]
+                spot = at.get(name, {}).get(c)
+                if spot:
+                    sx, sy, size = spot
+                    box = [sx, sy, sx + size, sy + size]
             rects.append("%d %d %d %d" % (box[0], box[1], box[2] - box[0], box[3] - box[1]) if box else "0 0 0 0")
         tab["qlinkBoundsData"] = rects
     return n

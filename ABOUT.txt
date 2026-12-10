@@ -1,1 +1,1 @@
-CTRL EQ: one paragraph about the plugin, shown in Plugin Manager (the manifest's "about").
+Take control of your sound with a powerful 7-band visual parametric equalizer for MPC. Featuring customizable filter slopes, sidechaining, and intuitive visual controls for precision sound shaping.

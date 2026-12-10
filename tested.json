@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "version": "2.0.0",
+    "device": "MPC One (Gen2)",
+    "firmware": "3.10.1",
+    "date": "2026-12-10"
+  },
+  {
+    "version": "2.0.0",
+    "device": "Force",
+    "firmware": "3.10.1",
+    "date": "2026-12-10"
+  }
+]
